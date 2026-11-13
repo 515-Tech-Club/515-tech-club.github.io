@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>515 Tech Club</title>
+  <meta name="description" content="515-tech-club: a local club for people who like to build, code, and tinker.">
+  <link rel="icon" href="images/logo.webp">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --navy: #13254b;
+      --teal: #1a9bb0;
+      --orange: #e8893a;
+      --bg: #f7f9fb;
+      --card: #ffffff;
+      --text: #1d2433;
+      --muted: #5b6475;
+      --border: #dfe5ec;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Space Grotesk", system-ui, -apple-system, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    /* ---------- Header ---------- */
+    header {
+      background: #ffffff;
+      border-bottom: 4px solid var(--teal);
+      text-align: center;
+      padding: 32px 16px 24px;
+    }
+    header img {
+      width: 100%;
+      max-width: 320px;
+      height: auto;
+    }
+    header h1 {
+      margin: 12px 0 4px;
+      font-size: clamp(1.8rem, 5vw, 2.6rem);
+      color: var(--navy);
+      letter-spacing: -0.5px;
+    }
+    .visually-hidden {
+      position: absolute;
+      width: 1px; height: 1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+      white-space: nowrap;
+    }
+    header p {
+      margin: 8px 0 0;
+      font-weight: 500;
+      color: var(--muted);
+    }
+
+    /* ---------- Main ---------- */
+    main {
+      flex: 1;
+      width: 100%;
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 40px 16px;
+      display: grid;
+      gap: 28px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px 28px;
+      box-shadow: 0 2px 8px rgba(19, 37, 75, 0.06);
+    }
+    .card h2 {
+      margin: 0 0 16px;
+      font-size: 1.35rem;
+      color: var(--navy);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .card h2::before {
+      content: "";
+      width: 6px;
+      height: 22px;
+      border-radius: 3px;
+      background: var(--orange);
+    }
+
+    /* Meeting details */
+    .details {
+      margin: 0;
+      display: grid;
+      grid-template-columns: max-content 1fr;
+      gap: 12px 20px;
+    }
+    .details dt {
+      font-weight: 700;
+      color: var(--teal);
+    }
+    .details dd {
+      margin: 0;
+    }
+    .tbd {
+      color: var(--muted);
+      font-style: italic;
+    }
+
+    /* Links */
+    .links {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: 10px;
+    }
+    .links a {
+      display: block;
+      padding: 12px 16px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--navy);
+      text-decoration: none;
+      font-weight: 500;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .links a:hover,
+    .links a:focus-visible {
+      border-color: var(--teal);
+      background: #eef8fa;
+    }
+    .links a::after {
+      content: " →";
+      color: var(--teal);
+    }
+
+    /* ---------- Footer ---------- */
+    footer {
+      background: var(--navy);
+      color: #cfd8e6;
+      text-align: center;
+      padding: 20px 16px;
+      font-size: 0.9rem;
+    }
+    footer a {
+      color: #7fd3e0;
+    }
+
+    @media (max-width: 480px) {
+      .details { grid-template-columns: 1fr; gap: 2px; }
+      .details dd { margin-bottom: 10px; }
+      .card { padding: 20px; }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <img src="images/logo.webp" alt="515 Tech Club logo">
+    <h1 class="visually-hidden">515-tech-club</h1>
+    <p>Build. Code. Tinker. Together.</p>
+  </header>
+
+  <main>
+    <section class="card" aria-labelledby="next-meeting">
+      <h2 id="next-meeting">Next Meeting</h2>
+      <dl class="details">
+        <dt>Monthly Topic</dt>
+        <dd>MCP (Model Context Protocol) – Agent Interaction</dd>
+
+        <dt>Meeting Date</dt>
+        <dd>December 12th</dd>
+
+        <dt>Location</dt>
+        <dd class="tbd">TBD</dd>
+      </dl>
+    </section>
+
+    <section class="card" aria-labelledby="links">
+      <h2 id="links">Links</h2>
+      <ul class="links">
+        <!-- TODO: replace "#" with the real repo URLs -->
+        <li><a href="#">Mark's Repo</a></li>
+        <li><a href="#">Dave's Repo</a></li>
+        <li><a href="#">Jeremy's Repo</a></li>
+      </ul>
+    </section>
+  </main>
+
+  <footer>
+    <p>&copy; 2026 515-tech-club &middot; Made with code, coffee, and a soldering iron.</p>
+  </footer>
+
+</body>
+</html>
