@@ -65,15 +65,90 @@
       color: var(--muted);
     }
 
-    /* ---------- Main ---------- */
-    main {
+    /* ---------- Layout ---------- */
+    .layout {
       flex: 1;
       width: 100%;
-      max-width: 760px;
+      max-width: 1040px;
       margin: 0 auto;
       padding: 40px 16px;
       display: grid;
+      grid-template-columns: 220px minmax(0, 1fr);
       gap: 28px;
+      align-items: start;
+    }
+
+    /* ---------- Meeting nav ---------- */
+    .meeting-nav {
+      position: sticky;
+      top: 16px;
+      min-width: 0;
+    }
+    .meeting-nav li {
+      min-width: 0;
+    }
+    .meeting-nav h2 {
+      margin: 0 0 10px 12px;
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+    }
+    .meeting-nav ul {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: 4px;
+    }
+    .meeting-nav a {
+      display: block;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border-left: 3px solid transparent;
+      color: var(--navy);
+      text-decoration: none;
+      transition: background 0.15s;
+    }
+    .meeting-nav a:hover,
+    .meeting-nav a:focus-visible {
+      background: #eef8fa;
+    }
+    .meeting-nav a[aria-current="page"] {
+      background: var(--card);
+      border-left-color: var(--orange);
+      box-shadow: 0 2px 8px rgba(19, 37, 75, 0.06);
+    }
+    .meeting-nav .nav-date {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+    }
+    .meeting-nav .nav-topic {
+      display: block;
+      font-size: 0.85rem;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .badge {
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #fff;
+      background: var(--teal);
+      padding: 1px 6px;
+      border-radius: 4px;
+    }
+
+    /* ---------- Main ---------- */
+    main {
+      display: grid;
+      gap: 28px;
+      min-width: 0;
     }
 
     .card {
@@ -145,6 +220,10 @@
       content: " →";
       color: var(--teal);
     }
+    .links .empty {
+      color: var(--muted);
+      font-style: italic;
+    }
 
     /* ---------- Footer ---------- */
     footer {
@@ -158,6 +237,21 @@
       color: #7fd3e0;
     }
 
+    @media (max-width: 760px) {
+      .layout { grid-template-columns: 1fr; padding-top: 24px; }
+      .meeting-nav { position: static; }
+      .meeting-nav ul { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; }
+      .meeting-nav li { flex: 0 0 auto; }
+      .meeting-nav a {
+        border-left: none;
+        border: 1px solid var(--border);
+        border-bottom: 3px solid var(--border);
+        background: var(--card);
+      }
+      .meeting-nav a[aria-current="page"] { border-bottom-color: var(--orange); }
+      .meeting-nav .nav-topic { max-width: 180px; }
+    }
+
     @media (max-width: 480px) {
       .details { grid-template-columns: 1fr; gap: 2px; }
       .details dd { margin-bottom: 10px; }
@@ -169,28 +263,132 @@
 <header><img src="images/logo.webp" alt="515 Tech Club logo">
 <h1 class="visually-hidden">515-tech-club</h1>
 <p>Build. Code. Tinker. Together.</p>
-</header><main>
-<section class="card" aria-labelledby="next-meeting">
-<h2 id="next-meeting">Next Meeting</h2>
+</header>
+<div class="layout">
+<nav class="meeting-nav" aria-labelledby="meetings-heading">
+<h2 id="meetings-heading">Meetings</h2>
+<ul id="meeting-list"></ul>
+</nav>
+<main>
+<section class="card" aria-labelledby="meeting-heading">
+<h2 id="meeting-heading">Next Meeting</h2>
 <dl class="details">
 <dt>Monthly Topic</dt>
-<dd>MCP (Model Context Protocol) &ndash; Agent Interaction</dd>
+<dd id="meeting-topic"></dd>
 <dt>Meeting Date</dt>
-<dd>December 8th</dd>
+<dd id="meeting-date"></dd>
 <dt>Location</dt>
-<dd class="tbd">TBD (Some place cool with beer and wings)&nbsp;</dd>
+<dd id="meeting-location"></dd>
 </dl>
+<noscript><p>Turn on JavaScript to see meeting details.</p></noscript>
 </section>
-<section class="card" aria-labelledby="links">
-<h2>Links</h2>
-<ul class="links"><!-- TODO: replace "#" with the real repo URLs -->
-<li><a href="#">Mark's Repo</a></li>
-<li><a href="#">Dave's Repo</a></li>
-<li><a href="#">Jeremy's Repo</a></li>
-</ul>
+<section class="card" aria-labelledby="links-heading">
+<h2 id="links-heading">Links</h2>
+<ul class="links" id="meeting-links"></ul>
 </section>
-</main><footer>
+</main>
+</div><footer>
 <p>&copy; 2026 515-tech-club &middot; Made with code, coffee, and a soldering iron.</p>
 </footer>
+<script src="meetings.js"></script>
+<script>
+(function () {
+  var meetings = (window.MEETINGS || []).slice().sort(function (a, b) {
+    return b.date.localeCompare(a.date); // newest first
+  });
+  if (!meetings.length) return;
+
+  function toDate(iso) {
+    var p = iso.split("-").map(Number);
+    return new Date(p[0], p[1] - 1, p[2]);
+  }
+  function fmt(iso, month) {
+    return toDate(iso).toLocaleDateString("en-US", { month: month, day: "numeric", year: "numeric" });
+  }
+  function isTbd(text) {
+    return !text || /^TBD/i.test(text);
+  }
+
+  var today = new Date();
+  today.setHours(0, 0, 0, 0);
+  var upcoming = meetings.filter(function (m) { return toDate(m.date) >= today; });
+  var next = upcoming.length ? upcoming[upcoming.length - 1] : null; // soonest upcoming
+
+  // Build the nav
+  var list = document.getElementById("meeting-list");
+  var navLinks = {};
+  meetings.forEach(function (m) {
+    var a = document.createElement("a");
+    a.href = "#" + m.date;
+
+    var date = document.createElement("span");
+    date.className = "nav-date";
+    date.textContent = fmt(m.date, "short");
+    if (m === next) {
+      var badge = document.createElement("span");
+      badge.className = "badge";
+      badge.textContent = "Next";
+      date.appendChild(badge);
+    }
+
+    var topic = document.createElement("span");
+    topic.className = "nav-topic";
+    topic.textContent = m.topic || "TBD";
+
+    a.appendChild(date);
+    a.appendChild(topic);
+    var li = document.createElement("li");
+    li.appendChild(a);
+    list.appendChild(li);
+    navLinks[m.date] = a;
+  });
+
+  function setField(id, text) {
+    var el = document.getElementById(id);
+    el.textContent = text || "TBD";
+    el.classList.toggle("tbd", isTbd(text));
+  }
+
+  function render() {
+    var wanted = window.location.hash.slice(1);
+    var m = meetings.find(function (x) { return x.date === wanted; }) || next || meetings[0];
+
+    var heading = m === next ? "Next Meeting"
+      : toDate(m.date) >= today ? "Upcoming Meeting"
+      : "Past Meeting";
+    document.getElementById("meeting-heading").textContent = heading;
+    setField("meeting-topic", m.topic);
+    setField("meeting-location", m.location);
+    document.getElementById("meeting-date").textContent = fmt(m.date, "long");
+
+    var links = document.getElementById("meeting-links");
+    links.textContent = "";
+    if (m.links && m.links.length) {
+      m.links.forEach(function (l) {
+        var a = document.createElement("a");
+        a.href = l.url;
+        a.textContent = l.label;
+        var li = document.createElement("li");
+        li.appendChild(a);
+        links.appendChild(li);
+      });
+    } else {
+      var li = document.createElement("li");
+      li.className = "empty";
+      li.textContent = "Links coming soon.";
+      links.appendChild(li);
+    }
+
+    Object.keys(navLinks).forEach(function (d) {
+      if (d === m.date) navLinks[d].setAttribute("aria-current", "page");
+      else navLinks[d].removeAttribute("aria-current");
+    });
+    document.title = "515 Tech Club – " + fmt(m.date, "long");
+  }
+
+  window.addEventListener("hashchange", render);
+  render();
+})();
+</script>
 </body>
 </html>
