@@ -188,6 +188,12 @@
     .details dd {
       margin: 0;
     }
+    .address {
+      display: block;
+      margin-top: 4px;
+      color: var(--teal);
+      font-size: 0.95rem;
+    }
     .tbd {
       color: var(--muted);
       font-style: italic;
@@ -359,7 +365,17 @@
     document.getElementById("meeting-heading").textContent = heading;
     setField("meeting-topic", m.topic);
     setField("meeting-location", m.location);
-    document.getElementById("meeting-date").textContent = fmt(m.date, "long");
+    if (m.address) {
+      var addr = document.createElement("a");
+      addr.className = "address";
+      addr.href = "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(m.address);
+      addr.target = "_blank";
+      addr.rel = "noopener";
+      addr.textContent = m.address;
+      document.getElementById("meeting-location").appendChild(addr);
+    }
+    document.getElementById("meeting-date").textContent =
+      fmt(m.date, "long") + (m.time ? " · " + m.time : "");
 
     var links = document.getElementById("meeting-links");
     links.textContent = "";
